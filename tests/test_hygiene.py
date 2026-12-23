@@ -98,7 +98,7 @@ class TestProjectMetadata(unittest.TestCase):
 
     def test_pep621_identity(self):
         self.assertIn('name = "pycorscage"', self.pyproject)
-        self.assertIn('version = "1.0.0"', self.pyproject)
+        self.assertIn('version = "1.0.1"', self.pyproject)
         self.assertIn('license = "MIT"', self.pyproject)
 
     def test_python_floor_and_zero_dependencies(self):
@@ -195,7 +195,7 @@ class TestPackageSurface(unittest.TestCase):
     def test_version(self):
         import pycorscage
 
-        self.assertEqual(pycorscage.__version__, "1.0.0")
+        self.assertEqual(pycorscage.__version__, "1.0.1")
 
     def test_no_runtime_imports_of_frameworks(self):
         forbidden = (b"import flask", b"import django", b"import fastapi", b"import starlette", b"import uvicorn")

@@ -173,5 +173,17 @@ class TestRuntimeParity(unittest.TestCase):
 add_matrix_tests(TestRuntimeParity, "runtime_rejected", RUNTIME_REJECTED_CONFIGS, TestRuntimeParity.check_runtime_rejected_has_blocking_lint)
 
 
+class TestPredicateDefault(unittest.TestCase):
+    def test_documented_default_none_has_no_predicate_finding(self):
+        config = {"allowed_origins": ["https://app.example.com"], "allow_origin_predicate": None}
+        create_cors_policy(**config)
+        self.assertEqual(codes(config), set())
+
+    def test_other_non_callables_are_still_findings(self):
+        for value in (0, "", False, "x"):
+            with self.subTest(value=value):
+                self.assertIn("CORS_INVALID_TYPE", codes({"allow_origin_predicate": value}))
+
+
 if __name__ == "__main__":
     unittest.main()

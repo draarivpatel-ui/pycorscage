@@ -15,7 +15,7 @@ from .policy import CorsDecision, CorsPolicy, create_cors_policy
 from .vary import merge_vary
 from .wsgi import WSGICorsMiddleware
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "ASGICorsMiddleware",

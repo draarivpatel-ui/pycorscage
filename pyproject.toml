@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycorscage"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-dependency strict CORS origin validation, policy enforcement, middleware, and configuration auditing"
 readme = "README.md"
 requires-python = ">=3.9"

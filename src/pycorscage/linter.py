@@ -310,7 +310,7 @@ def lint_cors_config(config: object) -> Tuple[CorsLintFinding, ...]:
         seen_origins.add(key)
 
     predicate = config.get("allow_origin_predicate")
-    if "allow_origin_predicate" in config:
+    if predicate is not None:
         if not callable(predicate) or inspect.iscoroutinefunction(predicate):
             _add(
                 findings,

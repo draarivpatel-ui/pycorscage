@@ -15,7 +15,7 @@ preserves cache safety through disciplined `Vary` merging.
 
 ## Publication status
 
-This repository is prepared for publication as `pycorscage==1.0.0`, but the
+This repository is prepared for publication as `pycorscage==1.0.1`, but the
 package is not claimed to be published on PyPI yet. Until the first PyPI
 release is announced in this repository, install from a reviewed local
 checkout:
@@ -119,6 +119,7 @@ It rejects:
 - userinfo such as `user:pass@host`
 - paths, trailing slashes, queries, fragments, percent encoding and backslashes
 - trailing root dots, empty labels, oversized labels and invalid hyphen positions
+- underscores in host names, although browsers accept them
 - obfuscated IPv4 forms such as `0177.0.0.1`, `127.1` and `2130706433`
 - unbracketed or malformed IPv6 literals and zone identifiers
 - empty ports, non-digit ports, leading-zero ports, port 0 and ports above 65535
@@ -445,7 +446,7 @@ medium and low findings are hardening and maintainability observations.
 
 ## Development
 
-The regression suite currently runs 893 independently counted tests. Run the
+The regression suite currently runs 895 independently counted tests. Run the
 standard-library test suite:
 
 ```sh
