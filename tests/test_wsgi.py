@@ -307,5 +307,31 @@ class TestWSGIBehavior(unittest.TestCase):
             self.assertIn(token, vary)
 
 
+    def test_latin1_downstream_header_value_is_preserved(self):
+        value = 'attachment; filename="caf\u00e9.txt"'
+        downstream = [("Content-Type", "text/plain"), ("Content-Disposition", value)]
+        middleware = WSGICorsMiddleware(
+            lambda environ, start_response: simple_app(environ, start_response, downstream), make_policy()
+        )
+        for environ in (
+            {"REQUEST_METHOD": "GET", "HTTP_ORIGIN": "https://app.example.com"},
+            {"REQUEST_METHOD": "GET"},
+        ):
+            with self.subTest(environ=environ):
+                result = run_wsgi(middleware, environ)
+                self.assertEqual(header_map(result["headers"])["content-disposition"], value)
+
+    def test_downstream_header_value_line_breaks_still_fail(self):
+        for value in ("a\r\nSet-Cookie: x=1", "a\nb", "a\x00b", "\u20ac"):
+            downstream = [("X-Note", value)]
+            middleware = WSGICorsMiddleware(
+                lambda environ, start_response, downstream=downstream: simple_app(environ, start_response, downstream),
+                make_policy(),
+            )
+            with self.subTest(value=value):
+                with self.assertRaises(Exception):
+                    run_wsgi(middleware, {"REQUEST_METHOD": "GET"})
+
+
 if __name__ == "__main__":
     unittest.main()

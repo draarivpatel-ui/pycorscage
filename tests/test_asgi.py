@@ -347,5 +347,18 @@ class TestASGIBehavior(unittest.TestCase):
         self.assertEqual(scope, original)
 
 
+    def test_latin1_downstream_header_value_is_preserved(self):
+        value = 'attachment; filename="caf\u00e9.txt"'.encode("latin-1")
+
+        async def app(scope, receive, send):
+            await simple_asgi(scope, receive, send, headers=[(b"content-type", b"text/plain"), (b"content-disposition", value)])
+
+        middleware = ASGICorsMiddleware(app, make_policy())
+        for headers in ([(b"origin", b"https://app.example.com")], []):
+            with self.subTest(headers=headers):
+                messages = run_asgi(middleware, {"type": "http", "method": "GET", "headers": headers})
+                self.assertEqual(header_map_bytes(start_message(messages)["headers"])[b"content-disposition"], value)
+
+
 if __name__ == "__main__":
     unittest.main()

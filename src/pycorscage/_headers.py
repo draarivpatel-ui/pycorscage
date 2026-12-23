@@ -9,7 +9,9 @@ from typing import Iterable, Iterator, List, Optional, Tuple
 from .errors import CorsInputError
 from .origin import MAX_HEADER_NAME_LENGTH, TOKEN_RE
 
+# RFC 9110 field values: HTAB, SP, visible ASCII and obs-text (0x80 to 0xFF).
 _HEADER_VALUE_RE_CHARS = set(chr(value) for value in range(0x20, 0x7F))
+_HEADER_VALUE_RE_CHARS.update(chr(value) for value in range(0x80, 0x100))
 _HEADER_VALUE_RE_CHARS.add("\t")
 
 
@@ -181,7 +183,7 @@ def validate_response_header(name: str, value: str) -> None:
     if len(name) == 0 or len(name) > MAX_HEADER_NAME_LENGTH or not TOKEN_RE.match(name):
         raise CorsInputError("response header name is not an RFC 9110 token", name)
     if any(char not in _HEADER_VALUE_RE_CHARS for char in value):
-        raise CorsInputError("response header value contains control or non-ASCII characters", name)
+        raise CorsInputError("response header value contains control or non-Latin-1 characters", name)
 
 
 def validate_header_name(value: object) -> Optional[str]:
