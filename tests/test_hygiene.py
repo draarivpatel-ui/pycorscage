@@ -98,7 +98,7 @@ class TestProjectMetadata(unittest.TestCase):
 
     def test_pep621_identity(self):
         self.assertIn('name = "pycorscage"', self.pyproject)
-        self.assertIn('version = "1.0.1"', self.pyproject)
+        self.assertIn('version = "1.0.2"', self.pyproject)
         self.assertIn('license = "MIT"', self.pyproject)
 
     def test_python_floor_and_zero_dependencies(self):
@@ -145,9 +145,11 @@ class TestDocsAndWorkflows(unittest.TestCase):
         for token in ("Threat model", "WSGI middleware", "ASGI middleware", "CLI auditor", "Lint finding codes"):
             self.assertIn(token, text)
 
-    def test_readme_has_honest_pypi_pending_note(self):
+    def test_readme_uses_the_pypi_install_command(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("not claimed to be published on PyPI yet", text)
+        self.assertIn("python3 -m pip install pycorscage", text)
+        self.assertNotIn("not claimed to be published on PyPI yet", text)
+        self.assertNotIn("## Publication status", text)
 
     def test_good_first_issues_has_ten_specs(self):
         text = (ROOT / "docs" / "GOOD_FIRST_ISSUES.md").read_text(encoding="utf-8")
@@ -195,7 +197,7 @@ class TestPackageSurface(unittest.TestCase):
     def test_version(self):
         import pycorscage
 
-        self.assertEqual(pycorscage.__version__, "1.0.1")
+        self.assertEqual(pycorscage.__version__, "1.0.2")
 
     def test_no_runtime_imports_of_frameworks(self):
         forbidden = (b"import flask", b"import django", b"import fastapi", b"import starlette", b"import uvicorn")

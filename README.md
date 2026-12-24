@@ -13,22 +13,13 @@ matching, validates preflight methods and header tokens, handles Private
 Network Access explicitly, strips downstream CORS override attempts, and
 preserves cache safety through disciplined `Vary` merging.
 
-## Publication status
+## Install
 
-This repository is prepared for publication as `pycorscage==1.0.1`, but the
-package is not claimed to be published on PyPI yet. Until the first PyPI
-release is announced in this repository, install from a reviewed local
-checkout:
-
-```sh
-python -m pip install /path/to/pycorscage
+```bash
+python3 -m pip install pycorscage
 ```
 
-After publication the intended command will be:
-
-```sh
-python -m pip install pycorscage
-```
+For a source checkout, use `python3 -m pip install .`.
 
 ## Threat model
 

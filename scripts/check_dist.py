@@ -40,6 +40,8 @@ def main() -> int:
         sdist_names = archive.getnames()
     if not any(name.endswith("/src/pycorscage/py.typed") for name in sdist_names):
         return fail("py.typed is missing from the sdist")
+    if not any(name.endswith("/CHANGELOG.md") for name in sdist_names):
+        return fail("CHANGELOG.md is missing from the sdist")
     if any("__pycache__" in name or name.endswith((".pyc", ".pyo")) for name in sdist_names):
         return fail("bytecode cache files are present in the sdist")
 
