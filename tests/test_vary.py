@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import unittest
 
 from pycorscage import merge_vary
@@ -39,6 +40,38 @@ MERGE_CASES = [
 ]
 
 
+def seeded_merge_cases():
+    rng = random.Random(20261224)
+    valid = ("Origin", "Accept-Encoding", "X-One", "X-Two")
+    invalid = ("", "bad header", "x:y", "bad\x00name", "a/b")
+    padding = ("", " ", "\t", "  ")
+
+    def render(tokens, shape):
+        fields = [rng.choice(padding) + token + rng.choice(padding) for token in tokens]
+        if shape == 0:
+            return ",".join(fields)
+        parts = [",".join(fields[:2]), ",".join(fields[2:])]
+        return parts if shape == 1 else tuple(parts)
+
+    for index in range(90):
+        tokens = list(valid)
+        rng.shuffle(tokens)
+        tokens = [token.swapcase() if rng.randrange(2) else token for token in tokens]
+        tokens.extend([tokens[0].swapcase(), tokens[1], rng.choice(invalid), ""])
+        rng.shuffle(tokens)
+        # Build the expectation from known inputs before formatting any headers.
+        first = {}
+        for token in tokens:
+            if token not in invalid:
+                first.setdefault(token.lower(), token)
+        expected = ", ".join(first.values())
+        if index % 2:
+            tokens.insert(rng.choice((0, 3, len(tokens))), "*")
+            expected = "*"
+        cut = rng.randint(2, len(tokens) - 2)
+        yield render(tokens[:cut], index % 3), render(tokens[cut:], index // 3 % 3), expected
+
+
 class TestMergeVary(unittest.TestCase):
     def check_merge(self, case):
         existing, added, expected = case
@@ -62,6 +95,9 @@ class TestMergeVary(unittest.TestCase):
 
 
 add_matrix_tests(TestMergeVary, "merge", MERGE_CASES, TestMergeVary.check_merge)
+
+
+add_matrix_tests(TestMergeVary, "seeded_merge", seeded_merge_cases(), TestMergeVary.check_merge)
 
 
 if __name__ == "__main__":
