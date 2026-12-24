@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import unittest
+from copy import deepcopy
 
 from pycorscage import ASGICorsMiddleware, create_cors_policy
 
@@ -236,6 +237,37 @@ class TestASGIBehavior(unittest.TestCase):
         )
         self.assertEqual(downstream_headers, original_headers)
         self.assertEqual(seen_message_ids[0]["headers"], original_headers)
+
+    def test_non_http_preserves_scope_and_ordered_messages_without_disabling_http(self):
+        cases = (
+            ("websocket", [{"type": "websocket.accept"}, {"type": "websocket.send", "text": "hi"}]),
+            ("lifespan", [{"type": "lifespan.startup.complete"}, {"type": "lifespan.shutdown.complete"}]),
+            ("custom", [{"type": "custom.start"}, {"type": "custom.end", "data": [1, 2]}]),
+        )
+
+        async def app(scope, receive, send):
+            if scope["type"] == "http":
+                await simple_asgi(scope, receive, send, [(b"access-control-allow-origin", b"*")])
+                return
+            self.assertIs(scope, original)
+            self.assertEqual(scope, snapshot)
+            for message in outgoing:
+                await send(message)
+
+        middleware = ASGICorsMiddleware(app, make_policy())
+        for kind, outgoing in cases:
+            with self.subTest(kind=kind):
+                original = {"type": kind, "headers": [(b"origin", b"https://other.example")]}
+                snapshot, expected = deepcopy(original), deepcopy(outgoing)
+                received = run_asgi(middleware, original)
+                self.assertEqual(original, snapshot)
+                self.assertEqual(received, expected)
+                for actual, sent in zip(received, outgoing):
+                    self.assertIs(actual, sent)
+
+        http = {"type": "http", "method": "GET", "headers": [(b"origin", b"https://other.example")]}
+        response = start_message(run_asgi(middleware, http))
+        self.assertNotIn(b"access-control-allow-origin", header_map_bytes(response["headers"]))
 
     def test_non_http_websocket_scope_passes_through(self):
         events = []
