@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import re
+from pycorscage import create_cors_policy
 
 
 def add_matrix_tests(cls, prefix, cases, body):
@@ -20,6 +20,13 @@ def add_matrix_tests(cls, prefix, cases, body):
     return cls
 
 
-def safe_fragment(value, limit=40):
-    text = re.sub(r"[^0-9A-Za-z]+", "_", repr(value))
-    return text[:limit].strip("_") or "case"
+def make_policy(**overrides):
+    config = {
+        "allowed_origins": ["https://app.example.com"],
+        "allowed_methods": ["GET", "POST"],
+        "allowed_headers": ["content-type"],
+        "expose_headers": ["x-request-id"],
+        "max_age": 30,
+    }
+    config.update(overrides)
+    return create_cors_policy(**config)
