@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import unittest
 
-from pycorscage import WSGICorsMiddleware, create_cors_policy
+from pycorscage import WSGICorsMiddleware
 
-from _support import add_matrix_tests
+from _support import add_matrix_tests, make_policy
 
 
 STALE_HEADERS = [
@@ -22,18 +22,6 @@ STALE_HEADERS = [
     "access-control-expose-headers",
     "Access-Control-Allow-Unexpected",
 ]
-
-
-def make_policy(**overrides):
-    config = {
-        "allowed_origins": ["https://app.example.com"],
-        "allowed_methods": ["GET", "POST"],
-        "allowed_headers": ["content-type"],
-        "expose_headers": ["x-request-id"],
-        "max_age": 30,
-    }
-    config.update(overrides)
-    return create_cors_policy(**config)
 
 
 def simple_app(environ, start_response, headers=None, body=b"ok", status="200 OK"):

@@ -5,7 +5,6 @@ from __future__ import annotations
 import unittest
 
 from pycorscage import CorsConfigError, CorsPolicy, create_cors_policy
-from pycorscage.policy import CONFIG_KEYS
 
 from _support import add_matrix_tests
 

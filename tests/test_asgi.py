@@ -6,9 +6,9 @@ import asyncio
 import unittest
 from copy import deepcopy
 
-from pycorscage import ASGICorsMiddleware, create_cors_policy
+from pycorscage import ASGICorsMiddleware
 
-from _support import add_matrix_tests
+from _support import add_matrix_tests, make_policy
 
 
 STALE_HEADERS = [
@@ -23,18 +23,6 @@ STALE_HEADERS = [
     b"Access-Control-Expose-Headers",
     b"access-control-allow-unexpected",
 ]
-
-
-def make_policy(**overrides):
-    config = {
-        "allowed_origins": ["https://app.example.com"],
-        "allowed_methods": ["GET", "POST"],
-        "allowed_headers": ["content-type"],
-        "expose_headers": ["x-request-id"],
-        "max_age": 30,
-    }
-    config.update(overrides)
-    return create_cors_policy(**config)
 
 
 async def simple_asgi(scope, receive, send, headers=None, body=b"ok", status=200):
