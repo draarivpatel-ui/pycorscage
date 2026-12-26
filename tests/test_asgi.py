@@ -102,6 +102,17 @@ add_matrix_tests(TestASGIStaleHeaderStripping, "stale_disallowed", STALE_HEADERS
 
 
 class TestASGIBehavior(unittest.TestCase):
+    def test_response_header_names_are_lowercase(self):
+        middleware = ASGICorsMiddleware(simple_asgi, make_policy())
+        for method in ("GET", "OPTIONS"):
+            headers = [(b"origin", b"https://app.example.com")]
+            if method == "OPTIONS":
+                headers.append((b"access-control-request-method", b"POST"))
+            with self.subTest(method=method):
+                messages = run_asgi(middleware, {"type": "http", "method": method, "headers": headers})
+                for name, _ in start_message(messages)["headers"]:
+                    self.assertEqual(name, name.lower())
+
     def test_allowed_actual_installs_policy_headers(self):
         middleware = ASGICorsMiddleware(simple_asgi, make_policy())
         messages = run_asgi(

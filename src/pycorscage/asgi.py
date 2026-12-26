@@ -14,7 +14,7 @@ _Send = Callable[[_Message], Awaitable[None]]
 
 
 def _encode_header_pairs(pairs: Iterable[Tuple[str, str]]) -> List[Tuple[bytes, bytes]]:
-    return [(name.encode("latin-1"), value.encode("latin-1")) for name, value in pairs]
+    return [(name.lower().encode("latin-1"), value.encode("latin-1")) for name, value in pairs]
 
 
 def _decode_header_pairs(pairs: Iterable[Tuple[bytes, bytes]]) -> List[Tuple[str, str]]:
