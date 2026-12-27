@@ -437,7 +437,7 @@ medium and low findings are hardening and maintainability observations.
 
 ## Development
 
-The regression suite currently runs 895 independently counted tests. Run the
+The regression suite currently runs 987 independently counted tests. Run the
 standard-library test suite:
 
 ```sh
