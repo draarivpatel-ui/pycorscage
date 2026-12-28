@@ -106,7 +106,8 @@ def read_config_file(path: str) -> Mapping[str, object]:
     if stat.S_ISLNK(path_info.st_mode):
         raise ConfigReadError("config path must not be a symlink")
 
-    flags = os.O_RDONLY
+    # Without O_BINARY Windows changes line ends and stops at the byte 0x1A.
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
     has_nofollow = hasattr(os, "O_NOFOLLOW")
     if has_nofollow:
         flags |= os.O_NOFOLLOW
